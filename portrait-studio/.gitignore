@@ -1,0 +1,5 @@
+node_modules/
+dist/
+*.onnx
+.venv/
+__pycache__/
