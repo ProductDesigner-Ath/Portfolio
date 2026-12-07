@@ -9,7 +9,7 @@ const resolution = 768
 
 async function mountReveal() {
   const xray = new Image()
-  xray.src = `${import.meta.env.BASE_URL}assets/portrait-xray.webp`
+  xray.src = `${import.meta.env.BASE_URL}assets/portrait-athletic-xray.webp`
   await Promise.all([xray.decode(), photo.decode()])
 
   const mask = document.createElement('canvas')
