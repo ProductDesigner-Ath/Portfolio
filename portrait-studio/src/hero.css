@@ -4,12 +4,21 @@ body {
 }
 
 .portrait-hero {
+  position: relative;
   display: grid;
   place-items: end center;
   min-height: 100svh;
   background:
     radial-gradient(circle, rgb(53 44 46 / 12%) .55px, transparent 1px) center / 23px 23px,
     radial-gradient(ellipse at 50% 42%, #faf7f6, transparent 75%);
+}
+
+.cursor-ribbon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 .portfolio-menu {
