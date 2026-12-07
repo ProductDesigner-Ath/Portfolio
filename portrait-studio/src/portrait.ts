@@ -28,7 +28,7 @@ export class Portrait {
               private readonly onStatus: (status: string) => void = () => {}) {
     this.settings = { ...settings }
     this.source = source
-    this.fallback.alt = 'Front-facing portrait wearing a lime knit beanie and translucent glasses'
+    this.fallback.alt = 'Front-facing portrait wearing a burgundy knit beanie and translucent glasses'
     this.fallback.className = 'portrait-fallback'
     root.append(this.fallback)
     const signal = this.events.signal
@@ -146,14 +146,14 @@ export class Portrait {
     const { clientWidth: width, clientHeight: height } = this.root
     if (!width || !height) return
     this.camera.aspect = width / height
-    const portraitHeight = Math.min(height * 1.065, width / this.source.aspect)
-    const fit = portraitHeight / height
+    // Leave room for live motion while keeping the source view fully in frame.
+    const portraitHeight = Math.min(height, width / this.source.aspect) * .9
+    const projectedHeight = this.settings.compare
+      ? portraitHeight
+      : portraitHeight * this.settings.scale / this.settings.distance
     const distance = 1 / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2))
-    this.camera.position.z = distance * this.settings.distance / (fit * this.settings.scale)
+    this.camera.position.z = distance * height / projectedHeight
     this.camera.updateProjectionMatrix()
-    const projectedHeight = portraitHeight * this.settings.scale / this.settings.distance
-    const centerY = (projectedHeight - height) / 2
-    if (this.mesh) this.mesh.position.y = -centerY / (projectedHeight / 2)
     this.fallback.style.width = `${projectedHeight * this.source.aspect}px`
     this.fallback.style.height = `${projectedHeight}px`
     if (this.renderer) {
