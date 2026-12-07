@@ -22,7 +22,8 @@ async function mountReveal() {
   const silhouette = brush.getImageData(0, 0, resolution, resolution).data
 
   let targetX = .5, targetY = .5, x = .5, y = .5
-  let tailX = .5, tailY = .5
+  const trail: { x: number; y: number; time: number }[] = []
+  const trailDuration = 300
   let entered = 0, active = false, amount = 0, frame = 0, last = 0
 
   function render(now: number) {
@@ -32,12 +33,14 @@ async function mountReveal() {
     const reduced = reducedMotion.matches
     const delay = reduced ? 0 : 90
     const target = active && now - entered >= delay ? 1 : 0
-    const follow = reduced ? 1 : 1 - Math.exp(-dt / 95)
+    const follow = reduced ? 1 : 1 - Math.exp(-dt / 65)
     x += (targetX - x) * follow
     y += (targetY - y) * follow
-    const tailFollow = reduced ? 1 : 1 - Math.exp(-dt / 160)
-    tailX += (x - tailX) * tailFollow
-    tailY += (y - tailY) * tailFollow
+    while (trail.length && now - trail[0].time >= trailDuration) trail.shift()
+    if (active && !reduced && amount > .05) {
+      const previous = trail.at(-1)
+      if (!previous || Math.hypot(x - previous.x, y - previous.y) > .008) trail.push({ x, y, time: now })
+    }
     amount += (target - amount) * (1 - Math.exp(-dt / (target ? 185 : 135)))
 
     output!.clearRect(0, 0, resolution, resolution)
@@ -45,7 +48,16 @@ async function mountReveal() {
       brush!.clearRect(0, 0, resolution, resolution)
       brush!.save()
       brush!.scale(resolution, resolution)
-      brush!.filter = 'blur(9px)'
+      if (!reduced) {
+        for (const point of trail) {
+          const life = 1 - (now - point.time) / trailDuration
+          const radius = (.035 + life * .047) * amount
+          brush!.fillStyle = `rgba(255, 255, 255, ${life * amount * .66})`
+          brush!.beginPath()
+          brush!.ellipse(point.x, point.y, radius, radius * 1.15, 0, 0, Math.PI * 2)
+          brush!.fill()
+        }
+      }
       brush!.fillStyle = `rgba(255, 255, 255, ${Math.min(1, amount * 1.3)})`
       brush!.beginPath()
       const phase = reduced ? 0 : now / 1800
@@ -55,18 +67,14 @@ async function mountReveal() {
       const directionX = travel > .001 ? dx / travel : 0
       const directionY = travel > .001 ? dy / travel : 0
       const stretch = reduced ? 0 : Math.min(.65, travel * 5)
-      const wakeX = tailX - x, wakeY = tailY - y
-      const wakeLength = Math.hypot(wakeX, wakeY)
-      const wakeScale = wakeLength > 0 ? Math.min(1, .13 / wakeLength) : 0
       for (let i = 0; i < 80; i++) {
         const angle = i / 80 * Math.PI * 2
         const ripple = 1 + .19 * Math.sin(3 * angle + phase) + .11 * Math.cos(5 * angle - phase * .75)
         const offsetX = Math.cos(angle) * .135 * growth * ripple
         const offsetY = Math.sin(angle) * .155 * growth * ripple
         const pull = (offsetX * directionX + offsetY * directionY) * stretch
-        const trailingEdge = Math.max(0, -(Math.cos(angle) * directionX + Math.sin(angle) * directionY)) ** 2
-        const px = x + offsetX + directionX * pull + wakeX * wakeScale * trailingEdge
-        const py = y + offsetY + directionY * pull + wakeY * wakeScale * trailingEdge
+        const px = x + offsetX + directionX * pull
+        const py = y + offsetY + directionY * pull
         if (i === 0) brush!.moveTo(px, py)
         else brush!.lineTo(px, py)
       }
@@ -76,13 +84,18 @@ async function mountReveal() {
 
       output!.drawImage(xray, 0, 0, resolution, resolution)
       output!.globalCompositeOperation = 'destination-in'
+      output!.filter = 'blur(9px)'
       output!.drawImage(mask, 0, 0)
+      output!.filter = 'none'
       output!.drawImage(photo, 0, 0, resolution, resolution)
       output!.globalCompositeOperation = 'source-over'
     }
 
     if (active || amount > .002) frame = requestAnimationFrame(render)
-    else last = 0
+    else {
+      last = 0
+      trail.length = 0
+    }
   }
 
   portrait.addEventListener('pointermove', event => {
@@ -96,8 +109,8 @@ async function mountReveal() {
     if (onPortrait && !active) {
       entered = performance.now()
       if (amount < .02) {
-        x = tailX = targetX
-        y = tailY = targetY
+        x = targetX
+        y = targetY
       }
       if (!frame) frame = requestAnimationFrame(render)
     }

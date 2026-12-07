@@ -5,7 +5,7 @@ body {
 
 .portrait-hero {
   display: grid;
-  place-items: center;
+  place-items: end center;
   min-height: 100svh;
   background:
     radial-gradient(circle, rgb(53 44 46 / 12%) .55px, transparent 1px) center / 23px 23px,
@@ -44,12 +44,6 @@ body {
   opacity: .25;
 }
 
-.portfolio-menu__brand {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-}
-
 .availability-strip {
   position: absolute;
   inset: 0 0 auto;
@@ -79,8 +73,6 @@ body {
 
 @media (max-width: 768px) {
   .portfolio-menu { inset: 40px 20px auto; }
-  .portfolio-menu__brand { position: static; transform: none; }
-  .portfolio-menu ul { margin-top: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
