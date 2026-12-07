@@ -25,16 +25,24 @@ export class Portrait {
   private contextLost = false
 
   constructor(private readonly root: HTMLElement, source = bundledPortrait, settings = defaults,
-              private readonly onStatus: (status: string) => void = () => {}) {
+              private readonly onStatus: (status: string) => void = () => {},
+              hoverTarget?: HTMLElement) {
     this.settings = { ...settings }
     this.source = source
     this.fallback.alt = 'Front-facing portrait wearing a burgundy knit beanie and translucent glasses'
     this.fallback.className = 'portrait-fallback'
     root.append(this.fallback)
     const signal = this.events.signal
-    window.addEventListener('pointermove', event => {
-      if (event.pointerType !== 'touch' || event.buttons) this.motion.track(event, root.getBoundingClientRect())
-    }, { signal, passive: true })
+    if (hoverTarget) {
+      hoverTarget.addEventListener('pointermove', event => {
+        if (event.pointerType === 'mouse') this.motion.track(event, hoverTarget.getBoundingClientRect())
+      }, { signal, passive: true })
+      hoverTarget.addEventListener('pointerleave', () => this.motion.neutral(), { signal })
+    } else {
+      window.addEventListener('pointermove', event => {
+        if (event.pointerType !== 'touch' || event.buttons) this.motion.track(event, root.getBoundingClientRect())
+      }, { signal, passive: true })
+    }
     document.documentElement.addEventListener('pointerleave', () => this.motion.neutral(), { signal })
     window.addEventListener('blur', () => this.motion.neutral(), { signal })
     window.addEventListener('pointerup', event => {

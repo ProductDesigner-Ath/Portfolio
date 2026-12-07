@@ -18,10 +18,10 @@ export interface PortraitSource {
 }
 
 export const bundledPortrait: PortraitSource = {
-  image: './assets/portrait-burgundy.webp',
-  map: './assets/depth.webp',
-  aspect: 2 / 3,
-  eyes: [[.364, .594, .073, .017], [.612, .594, .073, .017]],
+  image: './assets/portrait-wide.webp',
+  map: './assets/depth-hero.webp',
+  aspect: 1,
+  eyes: [[.409, .596, .049, .017], [.572, .596, .049, .017]],
   extracted: true,
-  cutout: './assets/cutout-burgundy.webp',
+  cutout: './assets/cutout-wide.webp',
 }

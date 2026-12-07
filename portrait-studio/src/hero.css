@@ -1,0 +1,20 @@
+body {
+  margin: 0;
+}
+
+.portrait-hero {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  min-height: 100svh;
+  margin: 0;
+  padding: 0;
+}
+
+.portrait-hero #portrait {
+  background-image: radial-gradient(ellipse at 50% 42%, #faf7f6, transparent 75%);
+}
+
+.portrait-hero #portrait::before {
+  content: none;
+}
