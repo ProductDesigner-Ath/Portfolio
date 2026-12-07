@@ -1,20 +1,28 @@
 body {
   margin: 0;
+  background: #e9e4e2;
 }
 
 .portrait-hero {
-  position: relative;
-  width: 100%;
-  max-width: none;
+  display: grid;
+  place-items: center;
   min-height: 100svh;
+  background: radial-gradient(ellipse at 50% 42%, #faf7f6, transparent 75%);
+}
+
+.xray-portrait {
+  position: relative;
+  width: min(94vw, 90svh);
+  aspect-ratio: 1;
   margin: 0;
-  padding: 0;
 }
 
-.portrait-hero #portrait {
-  background-image: radial-gradient(ellipse at 50% 42%, #faf7f6, transparent 75%);
-}
-
-.portrait-hero #portrait::before {
-  content: none;
+.xray-portrait img,
+.xray-portrait canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
