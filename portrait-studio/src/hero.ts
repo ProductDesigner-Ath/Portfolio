@@ -1,4 +1,5 @@
 import './hero.css'
+import './hero-menu'
 
 const portrait = document.querySelector<HTMLElement>('.xray-portrait')!
 const photo = portrait.querySelector('img')!
